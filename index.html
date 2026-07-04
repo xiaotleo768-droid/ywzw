@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>作文森林闯关营｜小学语文写作互动游戏</title>
+  <style>
+    :root{
+      --bg1:#dff7e7;
+      --bg2:#bfeecf;
+      --bg3:#fff7d6;
+      --green:#2f8f5b;
+      --green-dark:#17633e;
+      --green-light:#7ed887;
+      --yellow:#ffd96a;
+      --orange:#ff9f43;
+      --pink:#ff7aa2;
+      --blue:#68b7ff;
+      --purple:#9475ff;
+      --brown:#8b5e34;
+      --paper:#fffdf4;
+      --ink:#2b2b2b;
+      --muted:#6b7a6f;
+      --danger:#e84d4d;
+      --shadow:0 14px 30px rgba(37, 93, 55, .18);
+      --card-shadow:0 8px 20px rgba(39, 101, 58, .13);
+      --radius:24px;
+    }
+
+    *{box-sizing:border-box;}
+    html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei", "PingFang SC", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;color:var(--ink);}
+    body{
+      background:
+        radial-gradient(circle at 8% 12%, rgba(255,255,255,.9) 0 55px, transparent 56px),
+        radial-gradient(circle at 88% 12%, rgba(255,255,255,.65) 0 48px, transparent 49px),
+        linear-gradient(180deg, #dff8ff 0%, var(--bg1) 28%, var(--bg2) 100%);
+      overflow-x:hidden;
+    }
+
+    .forest-bg::before,
+    .forest-bg::after{
+      content:"";
+      position:fixed;
+      left:0;right:0;bottom:0;
+      pointer-events:none;
+      z-index:-1;
+    }
+    .forest-bg::before{
+      height:170px;
+      background:
+        radial-gradient(80px 170px at 5% 100%, #61bd68 0 55%, transparent 56%),
+        radial-gradient(90px 180px at 16% 100%, #4caf5e 0 56%, transparent 57%),
+        radial-gradient(110px 200px at 32% 100%, #69c96f 0 55%, transparent 56%),
+        radial-gradient(95px 190px at 53% 100%, #4eb15d 0 56%, transparent 57%),
+        radial-gradient(120px 220px at 75% 100%, #65c56b 0 55%, transparent 56%),
+        radial-gradient(95px 190px at 92% 100%, #4caf5e 0 56%, transparent 57%);
+      opacity:.8;
+    }
+    .forest-bg::after{
+      height:75px;
+      background:linear-gradient(180deg, transparent, #3f9e4e 30%, #2f8f4b 100%);
+      opacity:.7;
+    }
+
+    .app{width:min(1180px, 94vw);margin:0 auto;padding:28px 0 52px;}
+
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;
+    }
+    .brand{display:flex;align-items:center;gap:14px;}
+    .mascot{
+      width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#fffbd2,#ffd96a);display:grid;place-items:center;font-size:34px;box-shadow:var(--card-shadow);border:4px solid rgba(255,255,255,.8);
+    }
+    .brand h1{font-size:28px;margin:0;color:var(--green-dark);letter-spacing:.5px;}
+    .brand p{margin:4px 0 0;color:var(--muted);font-size:14px;}
+    .top-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
+
+    button,.btn{
+      appearance:none;border:0;border-radius:999px;padding:12px 18px;font-weight:800;cursor:pointer;transition:.18s transform,.18s box-shadow,.18s background;box-shadow:0 5px 12px rgba(0,0,0,.11);font-size:15px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    }
+    button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 9px 18px rgba(0,0,0,.14);}
+    button:active,.btn:active{transform:translateY(1px);}
+    button.primary{background:linear-gradient(135deg,#4fbd68,#2f8f5b);color:#fff;}
+    button.secondary{background:#fff;color:var(--green-dark);border:2px solid #ccebd2;}
+    button.yellow{background:linear-gradient(135deg,#ffe083,#ffb84d);color:#694000;}
+    button.pink{background:linear-gradient(135deg,#ff90b1,#ff6d8e);color:#fff;}
+    button.ghost{background:rgba(255,255,255,.72);color:var(--green-dark);box-shadow:none;border:2px solid rgba(47,143,91,.18);}
+    button:disabled{opacity:.48;cursor:not-allowed;transform:none;}
+
+    .screen{display:none;animation:fadeIn .22s ease;}
+    .screen.active{display:block;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    .hero{
+      display:grid;grid-template-columns:1.03fr .97fr;gap:24px;align-items:stretch;
+    }
+    .panel{
+      background:rgba(255,253,244,.94);border:4px solid rgba(255,255,255,.7);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px;position:relative;overflow:hidden;
+    }
+    .panel::before{
+      content:"";position:absolute;right:-42px;top:-42px;width:145px;height:145px;background:rgba(255,217,106,.34);border-radius:50%;
+    }
+    .panel > *{position:relative;}
+    .hero-title{font-size:42px;line-height:1.16;margin:0 0 12px;color:var(--green-dark);}
+    .hero-title span{color:var(--orange);}
+    .hero-sub{font-size:17px;color:#52685a;line-height:1.8;margin:0 0 20px;}
+
+    .feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px;}
+    .feature{
+      background:#fff;border:2px dashed rgba(47,143,91,.22);border-radius:20px;padding:14px;display:flex;gap:10px;align-items:flex-start;
+    }
+    .feature .icon{font-size:24px;line-height:1;}
+    .feature strong{display:block;color:var(--green-dark);margin-bottom:4px;}
+    .feature small{color:var(--muted);line-height:1.45;}
+
+    .form-card{background:linear-gradient(180deg,#fffdf7,#fff6d8);}
+    .field{margin:0 0 16px;}
+    label{display:block;font-weight:900;color:var(--green-dark);margin:0 0 8px;font-size:15px;}
+    input,select,textarea{
+      width:100%;border:2px solid #c9e5cf;border-radius:18px;background:#fff;padding:14px 15px;font-size:16px;outline:none;transition:.18s border,.18s box-shadow;line-height:1.55;font-family:inherit;color:var(--ink);
+    }
+    input:focus,select:focus,textarea:focus{border-color:#58b96c;box-shadow:0 0 0 4px rgba(88,185,108,.16);}
+    textarea{resize:vertical;min-height:92px;}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .hint{font-size:13px;color:var(--muted);line-height:1.7;margin:8px 0 0;}
+    .api-settings{margin-top:16px;background:#f3fff4;border:2px solid #cdebd1;border-radius:20px;padding:14px;}
+    .api-settings summary{cursor:pointer;font-weight:900;color:var(--green-dark);}
+    .teacher-only{display:none!important;}
+    body.teacher-mode .teacher-only{display:block!important;}
+    .switch-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;}
+    .switch-row input[type="checkbox"]{width:auto;transform:scale(1.15);}
+
+    .map-shell{margin-top:22px;}
+    .progress-card{
+      display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin-bottom:16px;background:rgba(255,255,255,.88);border-radius:24px;padding:16px 18px;box-shadow:var(--card-shadow);border:2px solid rgba(255,255,255,.65);
+    }
+    .progress-info h2{margin:0 0 4px;color:var(--green-dark);font-size:22px;}
+    .progress-info p{margin:0;color:var(--muted);}
+    .stars{font-size:24px;letter-spacing:2px;white-space:nowrap;}
+    .progressbar{height:14px;background:#d6eadb;border-radius:999px;overflow:hidden;margin-top:12px;border:2px solid rgba(255,255,255,.85);}
+    .progressbar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd96a,#4fbd68);border-radius:999px;transition:.25s width;}
+
+    .game-layout{display:grid;grid-template-columns:280px 1fr;gap:22px;align-items:start;}
+    .level-map{background:rgba(255,255,255,.86);border-radius:28px;padding:18px;box-shadow:var(--card-shadow);border:3px solid rgba(255,255,255,.7);position:sticky;top:18px;}
+    .level-item{display:flex;align-items:center;gap:10px;border-radius:18px;padding:12px;margin-bottom:10px;background:#f6fff7;border:2px solid transparent;color:#476450;}
+    .level-item.done{background:#fff8d8;border-color:#ffe499;}
+    .level-item.active{background:#e9fff0;border-color:#4fbd68;box-shadow:0 7px 14px rgba(47,143,91,.12);}
+    .level-num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#d9efdd;color:var(--green-dark);font-weight:900;flex:0 0 auto;}
+    .level-item.done .level-num{background:#ffd96a;color:#7a4b00;}
+    .level-item.active .level-num{background:#4fbd68;color:#fff;}
+    .level-item span:last-child{font-size:14px;font-weight:800;line-height:1.35;}
+
+    .game-card{background:rgba(255,253,244,.97);border:4px solid rgba(255,255,255,.75);box-shadow:var(--shadow);border-radius:32px;padding:26px;position:relative;overflow:hidden;}
+    .badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 12px;background:#eaffef;color:var(--green-dark);font-weight:900;font-size:13px;border:2px solid #cdebd1;margin-bottom:10px;}
+    .level-title{font-size:31px;color:var(--green-dark);margin:0 0 8px;line-height:1.25;}
+    .level-desc{color:#587262;line-height:1.8;margin:0 0 16px;font-size:16px;}
+    .guide-box{background:linear-gradient(135deg,#efffee,#fff8d8);border:2px dashed #90ce88;border-radius:22px;padding:16px;margin:18px 0;display:flex;gap:12px;align-items:flex-start;}
+    .guide-box .owl{font-size:34px;line-height:1;}
+    .guide-box strong{color:var(--green-dark);display:block;margin-bottom:6px;}
+    .guide-box p{margin:0;color:#4f6657;line-height:1.75;}
+
+    .task-list{display:grid;gap:14px;margin-top:16px;}
+    .task{background:#fff;border-radius:22px;border:2px solid #e5efd9;padding:16px;}
+    .task-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;}
+    .task-title{display:flex;align-items:center;gap:8px;font-weight:900;color:var(--green-dark);line-height:1.5;}
+    .task-title .leaf{font-size:20px;}
+    .task-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto;}
+    button.mini-btn{padding:7px 10px;font-size:12px;box-shadow:none;border:2px solid #d5ead9;background:#f5fff7;color:var(--green-dark);}
+    button.mini-btn.read{background:#fff6d8;border-color:#ffe1aa;color:#8a5700;}
+    .hint-panel{display:none;margin-top:10px;background:#f7fff9;border:2px dashed #b8dfbf;border-radius:16px;padding:12px;color:#4f6657;line-height:1.75;}
+    .hint-panel.show{display:block;}
+    .hint-panel strong{color:var(--green-dark);}
+    .hint-panel ul{margin:6px 0 0;padding-left:20px;}
+    .micro-hint{font-size:13px;color:#788475;margin-top:7px;line-height:1.65;}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0;}
+    .chip{border-radius:999px;background:#f4fbf2;border:1px solid #d4ead1;padding:7px 10px;font-size:13px;color:#4d684f;cursor:pointer;user-select:none;}
+    .chip:hover{background:#e5ffe9;border-color:#8cd599;}
+
+    .answer-review{background:#f5fff7;border:2px solid #d5ead9;border-radius:22px;padding:16px;margin-top:16px;}
+    .answer-review h3{margin:0 0 10px;color:var(--green-dark);}
+    .review-grid{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:10px;}
+    .review-item{background:#fff;border-radius:16px;padding:10px;border:1px solid #e5efdd;}
+    .review-item small{display:block;color:var(--muted);font-weight:800;margin-bottom:5px;}
+    .review-item div{color:#2d4233;line-height:1.55;word-break:break-word;}
+
+    .nav-buttons{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap;}
+    .left-buttons,.right-buttons{display:flex;gap:10px;flex-wrap:wrap;}
+    .right-buttons{margin-left:auto;}
+
+    .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:rgba(37,77,48,.96);color:white;padding:12px 18px;border-radius:999px;box-shadow:0 10px 20px rgba(0,0,0,.2);z-index:20;opacity:0;pointer-events:none;transition:.2s;max-width:min(92vw,720px);text-align:center;font-weight:800;}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+    .draft-area{display:grid;gap:14px;}
+    .draft-paper{background:#fffef8;border:2px solid #eadfbf;border-radius:22px;padding:18px;line-height:2;font-size:17px;min-height:220px;box-shadow:inset 0 0 0 5px rgba(255,246,216,.45);white-space:pre-wrap;}
+    .draft-editor{min-height:260px;line-height:1.9;}
+    .score-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0;}
+    .score-card{background:#fff;border-radius:18px;border:2px solid #e6efda;padding:12px;text-align:center;}
+    .score-card strong{display:block;color:var(--green-dark);font-size:20px;}
+    .score-card small{color:var(--muted);font-weight:800;}
+    .suggestions{background:#fff7e8;border:2px solid #ffe1aa;border-radius:22px;padding:16px;line-height:1.8;}
+    .suggestions h3{margin:0 0 8px;color:#995a00;}
+    .suggestions ul{margin:8px 0 0;padding-left:20px;}
+
+    .modal-mask{display:none;position:fixed;inset:0;background:rgba(12,44,25,.36);z-index:30;align-items:center;justify-content:center;padding:22px;}
+    .modal-mask.show{display:flex;}
+    .modal{background:#fffdf4;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.22);width:min(820px,96vw);max-height:88vh;overflow:auto;padding:24px;border:4px solid rgba(255,255,255,.8);}
+    .modal h2{margin:0 0 10px;color:var(--green-dark);}
+    .modal p,.modal li{line-height:1.8;color:#4d6656;}
+    .modal pre{white-space:pre-wrap;background:#f5fff7;border:1px solid #d9efdd;border-radius:18px;padding:14px;overflow:auto;}
+
+    .empty-line{color:#9aa495;font-style:italic;}
+    .danger-text{color:var(--danger);font-weight:900;}
+    .small-note{font-size:13px;color:var(--muted);line-height:1.7;}
+
+    @media (max-width: 920px){
+      .hero,.game-layout{grid-template-columns:1fr;}
+      .level-map{position:relative;top:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+      .level-item{margin:0;}
+      .topbar{align-items:flex-start;}
+      .score-row,.review-grid{grid-template-columns:1fr 1fr;}
+    }
+    @media (max-width: 620px){
+      .app{width:94vw;padding-top:18px;}
+      .brand h1{font-size:21px;}
+      .brand p{display:none;}
+      .mascot{width:50px;height:50px;font-size:28px;}
+      .hero-title{font-size:31px;}
+      .feature-grid,.two-col,.level-map,.score-row,.review-grid{grid-template-columns:1fr;}
+      .panel,.game-card{padding:18px;border-radius:24px;}
+      .level-title{font-size:24px;}
+      .progress-card{grid-template-columns:1fr;}
+      button,.btn{width:100%;}
+      button.mini-btn{width:auto;}
+      .task-head{flex-direction:column;}
+      .task-tools{justify-content:flex-start;}
+      .left-buttons,.right-buttons{width:100%;}
+    }
+  </style>
+</head>
+<body class="forest-bg">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mascot" aria-hidden="true">🦊</div>
+        <div>
+          <h1>作文森林闯关营</h1>
+          <p>小学1—6年级语文写作互动引导游戏</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="ghost" id="homeBtn" type="button">返回首页</button>
+        <button class="ghost" id="helpBtn" type="button">玩法说明</button>
+        <button class="ghost" id="resetBtn" type="button">重新开始</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="screen active" id="homeScreen">
+        <div class="hero">
+          <section class="panel">
+            <h2 class="hero-title">跟着小狐狸，走进<span>作文森林</span></h2>
+            <p class="hero-sub">选择年级，输入作文题目，沿着森林地图一步步闯关。每完成一关，就收集一片“作文叶子”，最后把它们变成一篇完整作文。</p>
+            <div class="feature-grid">
+              <div class="feature"><div class="icon">🗺️</div><div><strong>森林地图</strong><small>跟着关卡一步步往前走。</small></div></div>
+              <div class="feature"><div class="icon">⭐</div><div><strong>星星奖励</strong><small>完成任务就点亮作文星星。</small></div></div>
+              <div class="feature"><div class="icon">🦉</div><div><strong>森林导师</strong><small>遇到难题会给你小提示。</small></div></div>
+              <div class="feature"><div class="icon">📜</div><div><strong>作文草稿</strong><small>最后生成可以继续修改的作文。</small></div></div>
+            </div>
+          </section>
+
+          <section class="panel form-card" aria-label="开始游戏设置">
+            <div class="field">
+              <label for="essayTitle">作文题目</label>
+              <input id="essayTitle" type="text" placeholder="例如：一次难忘的活动 / 我的妈妈 / 美丽的校园" autocomplete="off" />
+              <p class="hint">提示：先输入真实作文题目，后面的关卡提示会围绕题目变化。</p>
+            </div>
+            <div class="two-col">
+              <div class="field">
+                <label for="gradeSelect">所在年级</label>
+                <select id="gradeSelect">
+                  <option value="1">一年级</option>
+                  <option value="2">二年级</option>
+                  <option value="3" selected>三年级</option>
+                  <option value="4">四年级</option>
+                  <option value="5">五年级</option>
+                  <option value="6">六年级</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="genreSelect">作文类型</label>
+                <select id="genreSelect">
+                  <option value="auto" selected>自动判断</option>
+                  <option value="记事">记事</option>
+                  <option value="写人">写人</option>
+                  <option value="写景">写景</option>
+                  <option value="状物">状物</option>
+                  <option value="想象">想象</option>
+                  <option value="读后感">读后感</option>
+                  <option value="应用文">应用文</option>
+                </select>
+              </div>
+            </div>
+
+            <details class="api-settings teacher-only">
+              <summary>老师设置：AI接口</summary>
+              <div class="field" style="margin-top:12px;">
+                <label for="workerEndpoint">Worker接口地址</label>
+                <input id="workerEndpoint" type="url" placeholder="例如：https://xxx.workers.dev/api/write-game" />
+                <p class="hint">测试玩法阶段可以留空并使用本地模拟。正式接入时，这里只填写 Cloudflare Worker 地址。</p>
+              </div>
+              <div class="switch-row">
+                <input id="useMock" type="checkbox" checked />
+                <label for="useMock" style="margin:0;">使用本地模拟AI生成作文</label>
+              </div>
+            </details>
+
+            <button class="primary" id="startBtn" type="button" style="width:100%;margin-top:18px;font-size:18px;padding:15px 20px;">进入作文森林</button>
+          </section>
+        </div>
+      </section>
+
+      <section class="screen" id="gameScreen">
+        <div class="map-shell">
+          <section class="progress-card">
+            <div class="progress-info">
+              <h2 id="gameTitle">作文题目</h2>
+              <p id="gameMeta">年级 · 类型 · 写作目标</p>
+              <div class="progressbar" aria-label="闯关进度"><span id="progressFill"></span></div>
+            </div>
+            <div class="stars" id="starBox" aria-label="星星数量">☆☆☆☆☆☆☆</div>
+          </section>
+
+          <div class="game-layout">
+            <aside class="level-map" id="levelMap" aria-label="关卡地图"></aside>
+            <section class="game-card" id="levelCard"></section>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-mask" id="modalMask" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h2 id="modalTitle">玩法说明</h2>
+      <div id="modalContent"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+        <button class="primary" id="closeModalBtn" type="button">知道了</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const TEACHER_MODE = new URLSearchParams(location.search).get('teacher') === '1';
+  if(TEACHER_MODE) document.body.classList.add('teacher-mode');
+
+  // 正式接入 DeepSeek 时有两种方式：
+  // 1. 老师调试：网址后加 ?teacher=1，在隐藏设置里填写 Worker 地址；
+  // 2. 正式发布：把下面的空字符串改成你的 Worker 地址，例如 https://xxx.workers.dev/api/write-game。
+  // 不要把 DeepSeek API Key 写在 HTML 里。
+  const DEFAULT_WORKER_ENDPOINT = '';
+
+  const gradeRules = {
+    1: { name: '一年级', target: '3—5句话写话', minWords: 60, maxWords: 120, focus: '把谁、在哪里、做什么、心情怎样说清楚。' },
+    2: { name: '二年级', target: '5—8句话写话', minWords: 100, maxWords: 180, focus: '能按顺序写几句话，句子通顺，能写出一点感受。' },
+    3: { name: '三年级', target: '250—350字习作', minWords: 250, maxWords: 350, focus: '围绕一个意思写清楚，能写出事情经过和真实感受。' },
+    4: { name: '四年级', target: '350—450字习作', minWords: 350, maxWords: 450, focus: '把内容写具体，注意顺序，加入动作、语言、心理等细节。' },
+    5: { name: '五年级', target: '450—550字作文', minWords: 450, maxWords: 550, focus: '中心明确，材料具体，段落自然，有一定描写和真情实感。' },
+    6: { name: '六年级', target: '500—650字考场作文', minWords: 500, maxWords: 650, focus: '选材典型，结构完整，过渡自然，表达具体生动，有较强中心。' }
+  };
+
+  const state = {
+    title: '',
+    grade: 3,
+    genre: '记事',
+    currentLevel: 0,
+    answers: {},
+    draft: '',
+    optimizedDraft: '',
+    suggestions: [],
+    workerEndpoint: DEFAULT_WORKER_ENDPOINT,
+    useMock: true
+  };
+
+  const levels = [
+    { id: 'topic', name: '题目侦探站', emoji: '🔍', short: '审题', desc: '先看清题目真正想让我们写什么。' },
+    { id: 'material', name: '素材蘑菇屋', emoji: '🍄', short: '选材', desc: '把作文需要的人、事、景、物装进素材篮。' },
+    { id: 'sequence', name: '顺序小木桥', emoji: '🌉', short: '顺序', desc: '给内容排好先后，让作文不乱跑。' },
+    { id: 'detail', name: '细节魔法池', emoji: '✨', short: '细节', desc: '补上动作、语言、心理、画面，让文章更具体。' },
+    { id: 'structure', name: '结构树屋', emoji: '🌳', short: '结构', desc: '想好开头、过渡、结尾，让作文完整自然。' },
+    { id: 'polish', name: '好句星光台', emoji: '🌟', short: '润色', desc: '挑选更准确、更生动的词句。' },
+    { id: 'final', name: '作文瀑布谷', emoji: '🏞️', short: '成文', desc: '把前面所有素材融合成作文草稿，并允许二次修改。' }
+  ];
+
+  const el = (id) => document.getElementById(id);
+  const homeScreen = el('homeScreen');
+  const gameScreen = el('gameScreen');
+  const levelMap = el('levelMap');
+  const levelCard = el('levelCard');
+  const toast = el('toast');
+
+  function showToast(message){
+    toast.textContent = message;
+    toast.classList.add('show');
+    window.clearTimeout(showToast.timer);
+    showToast.timer = window.setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function escapeHTML(str){
+    return String(str ?? '').replace(/[&<>'"]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[s]));
+  }
+
+  function normalizeText(v){return String(v ?? '').trim();}
+
+  function stripHTML(str){
+    const div = document.createElement('div');
+    div.innerHTML = String(str ?? '');
+    return div.textContent || div.innerText || '';
+  }
+
+  function shouldReadAloud(){ return Number(state.grade) <= 2; }
+
+  function speakText(text){
+    if(!('speechSynthesis' in window)){
+      showToast('当前浏览器暂不支持语音朗读。');
+      return;
+    }
+    const content = stripHTML(text).replace(/\s+/g, ' ').trim();
+    if(!content) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(content);
+    utter.lang = 'zh-CN';
+    utter.rate = 0.86;
+    utter.pitch = 1.08;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function readButton(text, label='读给我听'){
+    if(!shouldReadAloud()) return '';
+    return `<button class="mini-btn read" type="button" data-speak="${escapeHTML(text)}">🔊 ${escapeHTML(label)}</button>`;
+  }
+
+  function getFieldSupport(id, label){
+    const low = state.grade <= 2;
+    const base = {
+      topicKeyword: ['先圈出题目里最重要的词，想一想老师最想让你写什么。', ['这个题目最重要的词是____。', '我不能忘记写____。']],
+      topicNeed: ['想一想题目要你完成什么任务，是写一件事、一个人、一处景，还是一个想象故事。', ['这篇文章要我写____。', '我准备重点写____。']],
+      topicFeeling: ['不用写很多，先选一个最真实的心情或想法。', ['我想写出____的心情。', '这件事让我觉得____。']],
+      topicScope: ['范围就是“写什么、不写什么”。范围清楚，作文才不会跑到别处。', ['我主要写____，不重点写____。', '这篇作文的范围是____。']],
+      topicCenter: ['中心就是读完后希望别人记住的感受、发现或道理。', ['我想表达____。', '我希望读者感受到____。']],
+      when: ['可以写具体时间，也可以写大概时间。', ['____的时候，故事开始了。', '那是____的一天。']],
+      where: ['地点可以帮助读者看到画面。', ['这件事发生在____。', '我来到____，看见____。']],
+      people: ['只写最重要的人或对象，不要写太多。', ['主要人物有____。', '我最想写的是____。']],
+      mainThing: ['用一句话说清楚发生了什么，不用急着写细节。', ['我写的是____。', '最重要的事情是____。']],
+      mainMaterial: ['选择最能表现题目和感受的材料。', ['我准备写____，因为____。', '这个材料最特别的地方是____。']],
+      chooseReason: ['想一想为什么它值得写，是有趣、难忘、感动，还是让你学到了什么。', ['我选择它，是因为____。', '它让我记住了____。']],
+      firstStep: ['写最先发生的事，一句话就可以。', ['一开始，____。', '刚开始的时候，____。']],
+      thenStep: ['写接着发生的变化。', ['然后，____。', '过了一会儿，____。']],
+      finallyStep: ['写最后的结果或你的感受。', ['最后，____。', '这让我觉得____。']],
+      startPart: ['起因要交代清楚，但不要太长。', ['事情开始时，____。', '我先看见/听见/想到____。']],
+      middlePart: ['中间部分写变化、经过或观察过程。', ['接着，____发生了变化。', '我发现____。']],
+      highPoint: ['选择最值得详细写的一刻。', ['最让我难忘的是____。', '就在这时，____。']],
+      resultPart: ['结果要和题目、中心有关系。', ['最后，____。', '通过这件事，我____。']],
+      actionDetail: ['动作要具体，写清楚谁怎样做。', ['我____地____。', '他/她先____，又____。']],
+      feelingDetail: ['写心情时，可以写心里怎么想，也可以写身体感觉。', ['我心里____。', '那一刻，我觉得____。']],
+      languageDetail: ['只选最有用的一句话，能推动事情或表现人物。', ['他/她说：“____。”', '这句话让我____。']],
+      mindDetail: ['心理活动要和当时的事情有关。', ['我想：____。', '我的心里____，因为____。']],
+      senseDetail: ['可以写看到、听到、闻到、摸到的内容，选择1—2个最明显的。', ['我看见____。', '耳边传来____。', '空气里有____的味道。']],
+      openingIdea: ['开头先把读者带进题目，不需要写得很长。', ['每当想起____，我就____。', '____的时候，我经历了____。']],
+      transitionIdea: ['过渡句像小桥，把前后内容连起来。', ['最让我难忘的是____。', '接下来发生的事让我____。', '就在这时，____。']],
+      endingFeeling: ['结尾写出自己的感受、收获或变化。', ['这件事让我____。', '我明白了____。', '直到现在，我还____。']],
+      centralSentence: ['用一句话说出文章最核心的意思。', ['我想告诉大家：____。', '这一次，我真正懂得了____。']],
+      goodWords: ['选择你真的会用的词，不要硬塞成语。', ['我可以用____来写心情。', '我可以用____来写画面。']],
+      bestSentence: ['写一句最想放进作文里的话，可以简单但要真实。', ['我最想写：____。', '那一刻，____。']],
+      sentenceUpgrade: ['把普通句子补上动作、声音、颜色或心理。', ['原句：____。修改后：____。', '我把“____”改成“____”。']],
+      paragraphFocus: ['重点段就是最能表现中心的那一段。', ['我想重点写____，因为____。', '这一段最能表现____。']]
+    };
+    const fallback = low
+      ? ['先想一想自己的真实经历，再写一句简单的话。', [`我可以写____。`, `我觉得____。`]]
+      : ['先写自己的真实素材，再补充原因或感受。', [`我准备写____，因为____。`, `这能表现____。`]];
+    const [hint, starters] = base[id] || fallback;
+    return { hint, starters, label };
+  }
+
+  function supportPanelHTML(id, label){
+    const support = getFieldSupport(id, label);
+    return `<div class="hint-panel" id="hint-${escapeHTML(id)}"><strong>小狐狸提示：</strong>${escapeHTML(support.hint)}<ul>${support.starters.map(s => `<li>${escapeHTML(s)}</li>`).join('')}</ul></div>`;
+  }
+
+  function bindUtilityButtons(){
+    document.querySelectorAll('[data-speak]').forEach(btn => {
+      btn.addEventListener('click', () => speakText(btn.dataset.speak));
+    });
+    document.querySelectorAll('[data-hint-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const panel = document.getElementById(`hint-${btn.dataset.hintTarget}`);
+        if(panel){
+          panel.classList.toggle('show');
+          if(panel.classList.contains('show') && shouldReadAloud()) speakText(panel.innerText);
+        }
+      });
+    });
+  }
+
+  function detectGenre(title){
+    const t = title || '';
+    if (/读后感|观后感|读.*有感/.test(t)) return '读后感';
+    if (/通知|书信|日记|倡议书|请假条|留言条|申请书/.test(t)) return '应用文';
+    if (/假如|未来|梦|神奇|想象|变成|会飞|魔法|二十年后/.test(t)) return '想象';
+    if (/妈妈|爸爸|老师|同学|朋友|爷爷|奶奶|哥哥|姐姐|弟弟|妹妹|我最.*的人|一个.*人/.test(t)) return '写人';
+    if (/校园|公园|家乡|春天|夏天|秋天|冬天|景色|风景|美丽|早晨|夜晚|雨|雪|花园/.test(t)) return '写景';
+    if (/小猫|小狗|动物|植物|玩具|文具|书包|铅笔|花|树|物|礼物/.test(t)) return '状物';
+    return '记事';
+  }
+
+  function getGenreTip(genre){
+    const tips = {
+      '记事': '重点不是“发生了什么”一句话，而是事情的起因、经过、结果，以及你当时的感受。',
+      '写人': '重点不是只写外貌，要通过一件具体的事，看出这个人的特点。',
+      '写景': '重点不是堆好词，而是按观察顺序写出看到、听到、闻到、想到的内容。',
+      '状物': '重点不是只介绍样子，还要写清楚它的特点、用途，以及你和它的关系。',
+      '想象': '重点不是越奇怪越好，而是想象要有规则，故事要有变化，结尾要有意思。',
+      '读后感': '重点不是复述全文，而是抓住最有感触的一点，联系自己来写。',
+      '应用文': '重点是格式正确，内容清楚，语气合适。'
+    };
+    return tips[genre] || tips['记事'];
+  }
+
+  function getLevelGuide(levelId){
+    const title = state.title;
+    const grade = gradeRules[state.grade];
+    const genre = state.genre;
+    const prefix = `你正在挑战《${title}》。`;
+    const guides = {
+      topic: `${prefix}这一关只做一件事：看清楚题目要你写什么。不要急着写完整作文，先把“范围、重点、感情”找出来。`,
+      material: `${prefix}${getGenreTip(genre)}先把真实素材放进篮子，后面作文才不会空。`,
+      sequence: `${prefix}现在给素材排队。${state.grade <= 2 ? '想一想：先怎么样？然后怎么样？最后怎么样？' : '事情、观察或想象故事都要有顺序，读者才跟得上。'}`,
+      detail: `${prefix}这一关给内容加画面。${state.grade <= 2 ? '写一个动作或心情就很好。' : '可以从动作、语言、心理、神态、声音、颜色、气味中选择最合适的细节。'}`,
+      structure: `${prefix}好作文像一条森林小路：开头带人进来，中间走得清楚，结尾留下感受。${grade.focus}`,
+      polish: `${prefix}这一关不是堆成语，而是把普通句子改得更清楚、更有画面。`,
+      final: `${prefix}系统会提取你前面每一关填写的内容，融合成符合${grade.name}${grade.target}要求的作文草稿。你可以先修改，再点击二次优化。`
+    };
+    return guides[levelId];
+  }
+
+  function chipTextsFor(fieldId){
+    const common = {
+      emotion: ['开心', '紧张', '难忘', '感动', '自豪', '后悔', '惊喜'],
+      sense: ['看到的颜色', '听到的声音', '闻到的气味', '摸到的感觉', '想到的画面'],
+      action: ['跑过去', '停下来', '认真看', '轻轻拿起', '大声喊', '小心翼翼'],
+      transition: ['一开始', '过了一会儿', '最让我难忘的是', '就在这时', '最后', '直到现在'],
+      words: ['明亮', '轻快', '暖暖的', '小心翼翼', '迫不及待', '像一颗星星']
+    };
+    return common[fieldId] || [];
+  }
+
+  function makeField(id, label, placeholder, hint, type='textarea', required=true, chipsKey=''){
+    const val = escapeHTML(state.answers[id] || '');
+    const chips = chipTextsFor(chipsKey || id).map(c => `<span class="chip" data-chip="${escapeHTML(c)}" data-target="${id}">${escapeHTML(c)}</span>`).join('');
+    const input = type === 'input'
+      ? `<input id="${id}" data-answer="${id}" value="${val}" placeholder="${escapeHTML(placeholder)}" ${required ? 'data-required="true"' : ''} />`
+      : `<textarea id="${id}" data-answer="${id}" placeholder="${escapeHTML(placeholder)}" ${required ? 'data-required="true"' : ''}>${val}</textarea>`;
+    const speakContent = `${label}。${placeholder}。${hint || ''}`;
+    return `<div class="task">
+      <div class="task-head">
+        <div class="task-title"><span class="leaf">🍃</span><span>${escapeHTML(label)}</span></div>
+        <div class="task-tools">
+          ${readButton(speakContent)}
+          <button class="mini-btn" type="button" data-hint-target="${id}">💡 不会写？</button>
+        </div>
+      </div>
+      ${input}
+      ${hint ? `<div class="micro-hint">${escapeHTML(hint)}</div>` : ''}
+      ${chips ? `<div class="chips">${chips}</div>` : ''}
+      ${supportPanelHTML(id, label)}
+    </div>`;
+  }
+
+  function getFieldsForLevel(levelId){
+    const g = state.grade;
+    const title = state.title;
+    const genre = state.genre;
+    const low = g <= 2;
+
+    if(levelId === 'topic'){
+      if(low){
+        return [
+          makeField('topicKeyword', '题目里最重要的词是什么？', `例如：妈妈、小猫、校园、活动、生日……`, '只写1—3个词，先看清楚题目。', 'input'),
+          makeField('topicNeed', '这篇小作文要我写什么？', `例如：写一件开心的事、写一个喜欢的人、写一个好看的地方……`, '用一句简单的话说清楚。'),
+          makeField('topicFeeling', '我想写出什么心情？', '例如：开心、喜欢、难忘、感动……', '选一个最想表达的心情。', 'input', true, 'emotion')
+        ];
+      }
+      return [
+        makeField('topicKeyword', '题目里的关键词是什么？', `请找出《${title}》中最重要的1—3个词。`, '关键词决定文章不能跑题。', 'input'),
+        makeField('topicScope', '这篇作文的范围是什么？', `想一想：是写一个人、一件事、一处景物，还是一次想象？`, '范围越清楚，后面越容易写。'),
+        makeField('topicCenter', '我准备表达什么中心或感受？', '例如：难忘、感谢、成长、快乐、发现、坚持……', '先定中心，选材才有方向。', 'input', true, 'emotion')
+      ];
+    }
+
+    if(levelId === 'material'){
+      if(low){
+        return [
+          makeField('when', '什么时候？', '例如：今天早上、星期天、放学后……', '写清时间，句子会更完整。', 'input'),
+          makeField('where', '在哪里？', '例如：教室、操场、家里、公园……', '写清地点，画面就出来了。', 'input'),
+          makeField('people', '谁一起参加？', '例如：我和妈妈、我和同学、小猫……', '只写主要人物或对象。', 'input'),
+          makeField('mainThing', '最想写的一件小事是什么？', '用一句话说清楚。', '不要写太长，后面还会继续补。')
+        ];
+      }
+      const labelMap = {
+        '写人': ['人物是谁？他/她最突出的特点是什么？', '例如：妈妈很细心、同学很勇敢、老师很有耐心……'],
+        '写景': ['你准备写哪一处景物？它最吸引你的地方是什么？', '例如：校园的早晨、公园的湖、家乡的小河……'],
+        '状物': ['你准备写什么物？它最特别的地方是什么？', '例如：小狗很机灵、书包陪伴我学习……'],
+        '想象': ['你的想象故事里，最神奇的设定是什么？', '例如：我有一支会说话的笔、我坐上云朵飞船……'],
+        '读后感': ['哪一点最打动你？', '例如：人物的坚持、故事的结尾、某个情节……'],
+        '应用文': ['这篇应用文要解决什么事情？', '例如：通知谁、请求什么、说明什么……'],
+        '记事': ['你准备写哪一件事？为什么选它？', '例如：一次比赛、一次帮助、一次失败、一次旅行……']
+      };
+      const [mainLabel, mainPh] = labelMap[genre] || labelMap['记事'];
+      return [
+        makeField('mainMaterial', mainLabel, mainPh, '选最能表现中心的材料，不要把所有事情都塞进去。'),
+        makeField('when', '时间', '这件事/这个画面/这个故事发生在什么时候？', '时间可以是具体时间，也可以是“那天”“一个清晨”。', 'input'),
+        makeField('where', '地点', '在哪里发生或观察到？', '地点能帮助读者进入画面。', 'input'),
+        makeField('people', '主要人物或对象', '有哪些重要人物？如果是写景/状物，写主要景物或物品。', '只写最重要的，不要太杂。', 'input'),
+        makeField('chooseReason', '为什么这个素材值得写？', '它特别在哪里？为什么让你记住？', '这个答案会帮助作文写出中心。')
+      ];
+    }
+
+    if(levelId === 'sequence'){
+      if(low){
+        return [
+          makeField('firstStep', '先怎么样？', '先发生了什么？', '用一句话写。'),
+          makeField('thenStep', '然后怎么样？', '接着发生了什么？', '用一句话写。'),
+          makeField('finallyStep', '最后怎么样？', '结果怎样？', '用一句话写。')
+        ];
+      }
+      return [
+        makeField('startPart', '起因 / 开始', '事情是怎么开始的？景物是从哪里开始观察的？想象故事从哪里开始？', '开头的经过不用太长，但要交代清楚。'),
+        makeField('middlePart', '经过 / 变化', '中间发生了什么变化？你看到了什么变化？', '这里是文章的主要部分。'),
+        makeField('highPoint', '最关键、最难忘、最有画面的一刻', '哪一刻最值得详细写？', '这一处后面要重点加细节。'),
+        makeField('resultPart', '结果 / 发现 / 收获', '最后怎么样？你发现了什么？', '结果要和中心有关。')
+      ];
+    }
+
+    if(levelId === 'detail'){
+      if(low){
+        return [
+          makeField('actionDetail', '我或别人做了什么动作？', '例如：跑、笑、拿、看、跳……', '动作能让句子动起来。', 'input', true, 'action'),
+          makeField('feelingDetail', '我当时心里怎么样？', '例如：开心、紧张、害怕、喜欢……', '写出心情，句子更像自己的。', 'input', true, 'emotion')
+        ];
+      }
+      return [
+        makeField('actionDetail', '动作细节', '谁做了什么动作？动作有什么变化？', '动作不要只写“做了”，要写具体怎么做。', 'textarea', true, 'action'),
+        makeField('languageDetail', '语言细节', '当时有人说了什么？这句话有什么作用？', '只选一句最有用的话。'),
+        makeField('mindDetail', '心理细节', '你当时心里怎么想？为什么会这样想？', '心理要和事情发展有关。'),
+        makeField('senseDetail', '画面细节', '你看到、听到、闻到或感受到什么？', '选最能表现画面的1—2种感官。', 'textarea', true, 'sense')
+      ];
+    }
+
+    if(levelId === 'structure'){
+      if(low){
+        return [
+          makeField('openingIdea', '第一句话准备怎么写？', '例如：今天，我很开心。/ 我喜欢……', '不用华丽，先写清楚。'),
+          makeField('endingFeeling', '最后一句准备写什么心情？', '例如：我真开心。/ 我更喜欢……了。', '结尾要有自己的感受。')
+        ];
+      }
+      return [
+        makeField('openingIdea', '开头准备怎样进入题目？', '可以从时间、地点、声音、问题、回忆或画面进入。', '开头不要太绕，要快点扣题。'),
+        makeField('transitionIdea', '中间可以用哪句过渡？', '例如：最让我难忘的是…… / 接下来发生的事让我没想到……', '过渡句要自然连接前后。', 'textarea', true, 'transition'),
+        makeField('endingFeeling', '结尾准备怎样点题？', '你有什么收获、感受、发现或变化？', '结尾要回应题目，不要突然结束。'),
+        makeField('centralSentence', '最想让读者记住的一句话', '用一句话写出这篇作文的中心。', '这句话不一定原样放进作文，但会帮助生成草稿。')
+      ];
+    }
+
+    if(levelId === 'polish'){
+      if(low){
+        return [
+          makeField('goodWords', '我想用的好词', '写1—3个你会用的词。', '好词要用得自然。', 'input', true, 'words'),
+          makeField('bestSentence', '我最想写好的一句话', '把你最想写进作文的一句话写下来。', '这句话可以很简单，但要真实。')
+        ];
+      }
+      return [
+        makeField('goodWords', '准备使用的关键词或好词', '写3—5个适合这篇作文的词。', '不要只追求成语，准确更重要。', 'input', true, 'words'),
+        makeField('sentenceUpgrade', '把一个普通句子改得更具体', '先写一句普通句，再改成更有画面的句子。', '例如增加动作、声音、颜色、心理，但不要偏离真实素材。'),
+        makeField('paragraphFocus', '哪一段最需要重点写？', '选择一段：开头、经过、高潮、结尾。说明为什么。', '重点段写具体，文章才有层次。')
+      ];
+    }
+
+    return [];
+  }
+
+  function buildLevelMap(){
+    levelMap.innerHTML = levels.map((lv, idx) => {
+      const cls = idx < state.currentLevel ? 'done' : idx === state.currentLevel ? 'active' : '';
+      const done = idx < state.currentLevel ? '✓' : idx + 1;
+      return `<div class="level-item ${cls}"><span class="level-num">${done}</span><span>${lv.emoji} ${lv.short}<br><small>${lv.name}</small></span></div>`;
+    }).join('');
+  }
+
+  function updateProgress(){
+    const percent = Math.round((state.currentLevel) / (levels.length - 1) * 100);
+    el('progressFill').style.width = `${percent}%`;
+    el('starBox').textContent = Array.from({length: levels.length}, (_,i) => i < state.currentLevel ? '★' : '☆').join('');
+    const grade = gradeRules[state.grade];
+    el('gameTitle').textContent = `《${state.title}》`;
+    el('gameMeta').textContent = `${grade.name} · ${state.genre} · ${grade.target}｜${grade.focus}`;
+  }
+
+  function bindAnswerEvents(){
+    document.querySelectorAll('[data-answer]').forEach(input => {
+      input.addEventListener('input', () => {
+        state.answers[input.dataset.answer] = input.value;
+        persist();
+      });
+    });
+    document.querySelectorAll('[data-chip]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const target = chip.dataset.target;
+        const input = document.querySelector(`[data-answer="${CSS.escape(target)}"]`);
+        if(!input) return;
+        const add = chip.dataset.chip;
+        const current = normalizeText(input.value);
+        input.value = current ? `${current}，${add}` : add;
+        state.answers[target] = input.value;
+        input.dispatchEvent(new Event('input'));
+      });
+    });
+    bindUtilityButtons();
+  }
+
+  function renderCurrentLevel(){
+    buildLevelMap();
+    updateProgress();
+    const lv = levels[state.currentLevel];
+    if(lv.id === 'final') return renderFinalLevel();
+    const fields = getFieldsForLevel(lv.id).join('');
+    levelCard.innerHTML = `
+      <div class="badge">${lv.emoji} 第${state.currentLevel + 1}关 · ${lv.name}</div>
+      <h2 class="level-title">${lv.short}挑战</h2>
+      <p class="level-desc">${lv.desc}</p>
+      <div class="guide-box">
+        <div class="owl">🦉</div>
+        <div><strong>森林导师提示</strong> ${readButton(getLevelGuide(lv.id), '读提示')}<p>${escapeHTML(getLevelGuide(lv.id))}</p></div>
+      </div>
+      <div class="task-list">${fields}</div>
+      ${state.currentLevel > 0 ? renderReviewBox() : ''}
+      <div class="nav-buttons">
+        <div class="left-buttons">
+          <button class="ghost" type="button" data-return-home="true">返回首页重新选择</button>
+          <button class="secondary" type="button" id="prevBtn">返回上一关</button>
+        </div>
+        <div class="right-buttons">
+          <button class="ghost" type="button" id="saveBtn">保存进度</button>
+          <button class="primary" type="button" id="nextBtn">完成本关，继续前进</button>
+        </div>
+      </div>`;
+    bindAnswerEvents();
+    document.querySelectorAll('[data-return-home]').forEach(btn => btn.addEventListener('click', returnHome));
+    el('prevBtn').disabled = state.currentLevel === 0;
+    el('prevBtn').addEventListener('click', prevLevel);
+    el('nextBtn').addEventListener('click', nextLevel);
+    el('saveBtn').addEventListener('click', () => { persist(); showToast('进度已保存在本机浏览器。'); });
+  }
+
+  function renderReviewBox(){
+    const shown = Object.entries(state.answers).filter(([_,v]) => normalizeText(v)).slice(-6);
+    if(!shown.length) return '';
+    const label = answerLabelMap();
+    return `<div class="answer-review"><h3>🧺 已收集的写作素材</h3><div class="review-grid">${shown.map(([k,v]) => `<div class="review-item"><small>${escapeHTML(label[k] || k)}</small><div>${escapeHTML(v)}</div></div>`).join('')}</div></div>`;
+  }
+
+  function answerLabelMap(){
+    return {
+      topicWhoWhat:'写谁/写什么', topicPlace:'可能地点', emotion:'心情', topicKeyword:'题目关键词', topicNeed:'写作任务', topicFeeling:'想表达的心情', topicScope:'写作范围', topicCenter:'中心感受',
+      mainMaterial:'主要素材', when:'时间', where:'地点', people:'人物/对象', chooseReason:'值得写的原因', mainThing:'发生了什么',
+      firstStep:'先怎么样', thenStep:'然后怎么样', finallyStep:'最后怎么样', startPart:'起因/开始', middlePart:'经过/变化', highPoint:'关键一刻', resultPart:'结果/收获',
+      actionDetail:'动作细节', feelingDetail:'心情细节', languageDetail:'语言细节', mindDetail:'心理细节', senseDetail:'画面细节',
+      openingIdea:'开头想法', transitionIdea:'过渡句', endingFeeling:'结尾感受', centralSentence:'中心句',
+      goodWords:'好词', bestSentence:'好句', sentenceUpgrade:'句子升级', paragraphFocus:'重点段落'
+    };
+  }
+
+  function validateLevel(){
+    const inputs = Array.from(document.querySelectorAll('[data-required="true"]'));
+    for(const input of inputs){
+      if(!normalizeText(input.value)){
+        input.focus();
+        showToast('这片叶子还没有填写。先写一点自己的想法，再继续闯关。');
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function nextLevel(){
+    document.querySelectorAll('[data-answer]').forEach(input => state.answers[input.dataset.answer] = input.value);
+    if(!validateLevel()) return;
+    if(state.currentLevel < levels.length - 1){
+      state.currentLevel += 1;
+      persist();
+      renderCurrentLevel();
+      window.scrollTo({top:0, behavior:'smooth'});
+      showToast('获得一颗作文星星！');
+    }
+  }
+
+  function prevLevel(){
+    if(state.currentLevel > 0){
+      document.querySelectorAll('[data-answer]').forEach(input => state.answers[input.dataset.answer] = input.value);
+      state.currentLevel -= 1;
+      persist();
+      renderCurrentLevel();
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+  }
+
+  function renderFinalLevel(){
+    const lv = levels[state.currentLevel];
+    const hasDraft = Boolean(state.draft);
+    levelCard.innerHTML = `
+      <div class="badge">${lv.emoji} 第${state.currentLevel + 1}关 · ${lv.name}</div>
+      <h2 class="level-title">作文融合挑战</h2>
+      <p class="level-desc">先生成作文草稿，再由学生修改，最后进行二次优化。</p>
+      <div class="guide-box">
+        <div class="owl">🦉</div>
+        <div><strong>森林导师提示</strong> ${readButton(getLevelGuide('final'), '读提示')}<p>${escapeHTML(getLevelGuide('final'))}</p></div>
+      </div>
+      <div class="score-row">
+        <div class="score-card"><strong>${gradeRules[state.grade].name}</strong><small>当前年级</small></div>
+        <div class="score-card"><strong>${escapeHTML(state.genre)}</strong><small>作文类型</small></div>
+        <div class="score-card"><strong>${gradeRules[state.grade].target}</strong><small>目标字数</small></div>
+        <div class="score-card"><strong>${countFilledAnswers()}</strong><small>已收集素材</small></div>
+      </div>
+      <div class="draft-area">
+        <button class="yellow" id="generateDraftBtn" type="button">${hasDraft ? '重新融合作文草稿' : '融合成作文草稿'}</button>
+        <textarea id="draftEditor" class="draft-editor" placeholder="点击上方按钮后，这里会出现作文草稿。你可以继续修改。">${escapeHTML(state.draft)}</textarea>
+        <div class="right-buttons">
+          <button class="secondary" id="copyDraftBtn" type="button">复制作文</button>
+          <button class="secondary" id="downloadDraftBtn" type="button">导出TXT</button>
+          <button class="pink" id="optimizeDraftBtn" type="button">二次优化</button>
+        </div>
+        <div id="suggestionBox">${renderSuggestions()}</div>
+      </div>
+      <div class="nav-buttons">
+        <div class="left-buttons">
+          <button class="ghost" type="button" data-return-home="true">返回首页重新选择</button>
+          <button class="secondary" type="button" id="prevBtn">返回上一关</button>
+        </div>
+        <div class="right-buttons">
+          <button class="ghost teacher-only" type="button" id="showPayloadBtn">查看提交给AI的数据</button>
+          <button class="primary" type="button" id="finishBtn">完成闯关</button>
+        </div>
+      </div>`;
+    document.querySelectorAll('[data-return-home]').forEach(btn => btn.addEventListener('click', returnHome));
+    el('prevBtn').addEventListener('click', prevLevel);
+    el('generateDraftBtn').addEventListener('click', generateDraft);
+    el('draftEditor').addEventListener('input', e => { state.draft = e.target.value; persist(); });
+    el('optimizeDraftBtn').addEventListener('click', optimizeDraft);
+    el('copyDraftBtn').addEventListener('click', copyDraft);
+    el('downloadDraftBtn').addEventListener('click', downloadDraft);
+    el('finishBtn').addEventListener('click', () => showToast('闯关完成！可以把作文草稿继续修改成自己的最终稿。'));
+    el('showPayloadBtn')?.addEventListener('click', showPayloadModal);
+    bindUtilityButtons();
+  }
+
+  function countFilledAnswers(){return Object.values(state.answers).filter(v => normalizeText(v)).length;}
+
+  function renderSuggestions(){
+    if(!state.suggestions.length) return `<div class="suggestions"><h3>🪄 修改提醒</h3><p>生成作文后，可以先自己读一遍：有没有跑题？有没有一句话不通顺？有没有最重要的地方没有写具体？</p></div>`;
+    return `<div class="suggestions"><h3>🪄 二次优化建议</h3><ul>${state.suggestions.map(s => `<li>${escapeHTML(s)}</li>`).join('')}</ul></div>`;
+  }
+
+  async function generateDraft(){
+    syncFinalEditor();
+    const btn = el('generateDraftBtn');
+    btn.disabled = true;
+    btn.textContent = '正在融合素材……';
+    try{
+      const result = await callAI('generateDraft', buildPayload());
+      state.draft = result.draft || localGenerateDraft(false);
+      state.suggestions = result.suggestions || [];
+      persist();
+      renderCurrentLevel();
+      showToast('作文草稿已生成，先读一遍再修改。');
+    }catch(err){
+      console.error(err);
+      state.draft = localGenerateDraft(false);
+      persist();
+      renderCurrentLevel();
+      showToast('接口暂不可用，已使用本地模拟生成。');
+    }
+  }
+
+  async function optimizeDraft(){
+    syncFinalEditor();
+    if(!normalizeText(state.draft)){
+      showToast('请先生成或填写作文草稿。');
+      return;
+    }
+    const btn = el('optimizeDraftBtn');
+    btn.disabled = true;
+    btn.textContent = '正在二次优化……';
+    try{
+      const result = await callAI('optimizeDraft', buildPayload({ currentDraft: state.draft }));
+      state.draft = result.draft || localOptimizeDraft(state.draft).draft;
+      state.suggestions = result.suggestions || localOptimizeDraft(state.draft).suggestions;
+      persist();
+      renderCurrentLevel();
+      showToast('二次优化完成。');
+    }catch(err){
+      console.error(err);
+      const result = localOptimizeDraft(state.draft);
+      state.draft = result.draft;
+      state.suggestions = result.suggestions;
+      persist();
+      renderCurrentLevel();
+      showToast('接口暂不可用，已使用本地模拟优化。');
+    }
+  }
+
+  function syncFinalEditor(){
+    const editor = el('draftEditor');
+    if(editor) state.draft = editor.value;
+  }
+
+  async function callAI(task, payload){
+    const endpoint = normalizeText(state.workerEndpoint || el('workerEndpoint')?.value || localStorage.getItem('workerEndpoint') || DEFAULT_WORKER_ENDPOINT);
+    const useMock = state.useMock || !endpoint;
+    if(useMock){
+      await new Promise(r => setTimeout(r, 450));
+      if(task === 'optimizeDraft') return localOptimizeDraft(payload.currentDraft || state.draft);
+      return { draft: localGenerateDraft(false), suggestions: [] };
+    }
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ task, ...payload })
+    });
+    if(!resp.ok) throw new Error(`Worker请求失败：${resp.status}`);
+    return await resp.json();
+  }
+
+  function buildPayload(extra = {}){
+    return {
+      title: state.title,
+      grade: state.grade,
+      gradeRule: gradeRules[state.grade],
+      genre: state.genre,
+      answers: state.answers,
+      answerItems: Object.entries(state.answers).filter(([_, v]) => normalizeText(v)).map(([key, value]) => ({
+        key,
+        label: answerLabelMap()[key] || key,
+        value: normalizeText(value)
+      })),
+      requirement: '先引导学生写作；最终作文不能简单拼接学生输入，而要把学生填写的内容作为参考素材，按对应年级写作要求重新组织结构，补充自然过渡句、必要描写和真情实感，融合成一篇完整、通顺、生动、无违和感的考场作文范文草稿；不得新增与学生素材矛盾的情节。',
+      ...extra
+    };
+  }
+
+  function value(key, fallback=''){
+    return normalizeText(state.answers[key]) || fallback;
+  }
+
+  function ensurePunc(text){
+    const t = normalizeText(text);
+    if(!t) return '';
+    return /[。！？!?]$/.test(t) ? t : `${t}。`;
+  }
+
+  function joinSentence(...parts){
+    return parts.map(p => normalizeText(p)).filter(Boolean).join('');
+  }
+
+  function localGenerateDraft(upgraded){
+    const g = state.grade;
+    const title = state.title;
+    const genre = state.genre;
+    const mood = value('topicFeeling') || value('emotion') || value('topicCenter') || value('endingFeeling') || '难忘';
+    const when = value('when', g <= 2 ? '有一天' : '那天');
+    const where = value('where', g <= 2 ? '熟悉的地方' : '一个熟悉的地方');
+    const people = value('people') || value('topicNeed') || '我';
+    const main = value('mainThing') || value('mainMaterial') || value('topicNeed') || value('topicScope') || `和“${title}”有关的内容`;
+    const reason = value('chooseReason');
+    const first = value('firstStep') || value('startPart');
+    const then = value('thenStep') || value('middlePart');
+    const high = value('highPoint') || value('bestSentence') || value('sentenceUpgrade');
+    const result = value('finallyStep') || value('resultPart');
+    const action = value('actionDetail');
+    const lang = value('languageDetail');
+    const mind = value('mindDetail') || value('feelingDetail');
+    const sense = value('senseDetail');
+    const opening = value('openingIdea');
+    const transition = value('transitionIdea');
+    const ending = value('endingFeeling') || value('centralSentence');
+    const words = value('goodWords');
+    const center = value('centralSentence') || value('topicCenter') || value('topicFeeling') || ending || `${mood}的感受`;
+
+    if(g <= 2){
+      const s1 = opening || `${when}，${people}在${where}。`;
+      const s2 = `我想写的是${main}。`;
+      const s3 = first ? `一开始，${ensurePunc(first)}` : '';
+      const s4 = then ? `后来，${ensurePunc(then)}` : '';
+      const s5 = action ? `我${action.includes('我') ? action.replace(/^我/, '') : action}，心里觉得${mood}。` : `我的心里觉得${mood}。`;
+      const s6 = high ? `最特别的是，${ensurePunc(high)}` : '';
+      const s7 = result ? `最后，${ensurePunc(result)}` : '';
+      const s8 = ending || `这真是一件让我${mood}的事。`;
+      return `《${title}》
+
+${[s1,s2,s3,s4,s5,s6,s7,s8].filter(Boolean).join('')}`.replace(/。。/g,'。');
+    }
+
+    const naturalOpenings = {
+      '写人': opening || `在我的生活里，${people}给我留下了很深的印象。`,
+      '写景': opening || `${when}，我来到${where}，眼前的景色一下子吸引了我。`,
+      '状物': opening || `我的身边有一样特别的东西，它和《${title}》这个题目紧紧连在一起。`,
+      '想象': opening || `如果有一天，平常的世界忽然变得不一样，关于《${title}》的故事也就开始了。`,
+      '读后感': opening || `读完有关《${title}》的内容后，我的心里久久不能平静。`,
+      '应用文': opening || `围绕《${title}》，我需要把事情说清楚，也把自己的意思表达明白。`,
+      '记事': opening || `${when}，在${where}，我经历了一件让我${mood}的事。`
+    };
+
+    const para1 = `${naturalOpenings[genre] || naturalOpenings['记事']}起初，我只是觉得这是一件普通的事，可慢慢回想，才发现它藏着值得写下来的意义。`;
+
+    const para2Parts = [];
+    para2Parts.push(`那时，${people}围绕着${main}展开了故事。`);
+    if(reason) para2Parts.push(`我之所以选择这个素材，是因为${ensurePunc(reason)}`);
+    if(first) para2Parts.push(`一开始，${ensurePunc(first)}`);
+    if(then) para2Parts.push(`接着，${ensurePunc(then)}`);
+    para2Parts.push(`这些内容连在一起，让文章的经过变得清楚起来。`);
+    const para2 = para2Parts.join('');
+
+    const para3Parts = [];
+    para3Parts.push(`${transition || '真正让我印象深刻的是'}${high ? `，${ensurePunc(high)}` : '，中间那个最有画面感的时刻。'}`);
+    if(action) para3Parts.push(`我注意到，${ensurePunc(action)}`);
+    if(lang) para3Parts.push(`一句话也留在了我的心里：${ensurePunc(lang)}`);
+    if(mind) para3Parts.push(`那一刻，我心里想的是：${ensurePunc(mind)}`);
+    if(sense) para3Parts.push(`周围的画面也变得清晰：${ensurePunc(sense)}`);
+    if(words) para3Parts.push(`这些感受，可以用“${words}”来形容，但真正重要的，是它们都来自我的真实经历。`);
+    const para3 = para3Parts.join('');
+
+    const para4Parts = [];
+    if(result) para4Parts.push(`后来，${ensurePunc(result)}`);
+    para4Parts.push(`这件事让我明白，${ensurePunc(center)}`);
+    para4Parts.push(ending ? ensurePunc(ending) : `直到现在想起来，我仍然觉得这段经历很${mood}。`);
+    para4Parts.push(`也正因为如此，《${title}》不只是一个作文题目，更像是一段被我认真保存下来的记忆。`);
+    const para4 = para4Parts.join('');
+
+    let draft = `《${title}》
+
+${para1}
+
+${para2}
+
+${para3}
+
+${para4}`.replace(/。。/g,'。').replace(/！。/g,'！').replace(/？。/g,'？');
+    if(upgraded){
+      draft = draft.replace('起初，我只是觉得', '刚开始，我只是觉得')
+                   .replace('真正让我印象深刻的是', '最让我久久不能忘记的是')
+                   .replace('这些内容连在一起', '这些细节慢慢连在一起');
+    }
+    return draft;
+  }
+
+  function localOptimizeDraft(currentDraft){
+    let draft = normalizeText(currentDraft) || localGenerateDraft(false);
+    if(!draft.includes('真正让我久久不能忘记的是') && draft.includes('最让我难忘的是')){
+      draft = draft.replace('最让我难忘的是', '真正让我久久不能忘记的是');
+    }
+    if(!/那一刻|就在这时|回想起来/.test(draft)){
+      draft = draft.replace(/\n\n([^\n]+)\n\n/, '\n\n回想起来，$1\n\n');
+    }
+    if(!draft.endsWith('。') && !draft.endsWith('！') && !draft.endsWith('？')) draft += '。';
+    const ending = value('endingFeeling') || value('centralSentence') || '这段经历也会继续提醒我，把看到的、想到的和感受到的认真写下来';
+    if(!draft.includes(ending.slice(0, Math.min(8, ending.length)))){
+      draft += `\n\n直到现在，我仍然记得这份感受。${ending}。`;
+    }
+    const suggestions = [
+      '检查题目关键词是否在开头或结尾得到回应，避免跑题。',
+      '把“最关键的一刻”写得更具体，可以再补一个动作或心理活动。',
+      '保留学生自己填写的真实素材，不建议为了华丽而加入不真实的情节。',
+      `当前年级目标是${gradeRules[state.grade].target}，最终提交前可按老师要求增减字数。`
+    ];
+    return { draft, suggestions };
+  }
+
+  function copyDraft(){
+    syncFinalEditor();
+    if(!normalizeText(state.draft)){showToast('还没有作文内容可以复制。'); return;}
+    navigator.clipboard?.writeText(state.draft).then(() => showToast('作文已复制。')).catch(() => showToast('复制失败，可以手动全选复制。'));
+  }
+
+  function downloadDraft(){
+    syncFinalEditor();
+    if(!normalizeText(state.draft)){showToast('还没有作文内容可以导出。'); return;}
+    const blob = new Blob([state.draft], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${state.title || '作文草稿'}-${gradeRules[state.grade].name}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function showPayloadModal(){
+    syncFinalEditor();
+    openModal('提交给AI的数据示例', `<p>正式接入 DeepSeek 时，前端建议只把下面这类数据发送给 Cloudflare Worker。API Key 不要写在 HTML 里。</p><pre>${escapeHTML(JSON.stringify(buildPayload({ currentDraft: state.draft }), null, 2))}</pre>`);
+  }
+
+  function openModal(title, html){
+    el('modalTitle').textContent = title;
+    el('modalContent').innerHTML = html;
+    el('modalMask').classList.add('show');
+  }
+
+  function closeModal(){ el('modalMask').classList.remove('show'); }
+
+  function persist(){
+    localStorage.setItem('writingForestState', JSON.stringify(state));
+    localStorage.setItem('workerEndpoint', state.workerEndpoint || '');
+  }
+
+  function loadPersisted(){
+    try{
+      const raw = localStorage.getItem('writingForestState');
+      if(!raw) return;
+      const saved = JSON.parse(raw);
+      if(saved && saved.title){
+        Object.assign(state, saved);
+        el('essayTitle').value = state.title;
+        el('gradeSelect').value = String(state.grade);
+        el('genreSelect').value = state.genre || 'auto';
+        if(el('workerEndpoint')) el('workerEndpoint').value = state.workerEndpoint || localStorage.getItem('workerEndpoint') || DEFAULT_WORKER_ENDPOINT || '';
+        if(el('useMock')) el('useMock').checked = state.useMock !== false;
+      }
+    }catch(e){console.warn('读取本地进度失败', e);}
+  }
+
+  function startGame(){
+    const title = normalizeText(el('essayTitle').value);
+    if(!title){
+      el('essayTitle').focus();
+      showToast('请先输入作文题目。');
+      return;
+    }
+    state.title = title;
+    state.grade = Number(el('gradeSelect').value);
+    const selectedGenre = el('genreSelect').value;
+    state.genre = selectedGenre === 'auto' ? detectGenre(title) : selectedGenre;
+    state.workerEndpoint = normalizeText(el('workerEndpoint')?.value || localStorage.getItem('workerEndpoint') || DEFAULT_WORKER_ENDPOINT || '');
+    state.useMock = el('useMock') ? el('useMock').checked : true;
+    state.currentLevel = 0;
+    state.answers = {};
+    state.draft = '';
+    state.optimizedDraft = '';
+    state.suggestions = [];
+    persist();
+    homeScreen.classList.remove('active');
+    gameScreen.classList.add('active');
+    renderCurrentLevel();
+    showToast(`已识别为：${gradeRules[state.grade].name} · ${state.genre}`);
+  }
+
+  function returnHome(){
+    document.querySelectorAll('[data-answer]').forEach(input => state.answers[input.dataset.answer] = input.value);
+    const editor = document.getElementById('draftEditor');
+    if(editor) state.draft = editor.value;
+    persist();
+    if('speechSynthesis' in window) window.speechSynthesis.cancel();
+    homeScreen.classList.add('active');
+    gameScreen.classList.remove('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+    showToast('已返回首页，可以重新选择题目、年级和作文类型。');
+  }
+
+  function resetAll(){
+    if(!confirm('确定要清空当前闯关内容，重新开始吗？')) return;
+    localStorage.removeItem('writingForestState');
+    state.title = '';
+    state.grade = 3;
+    state.genre = '记事';
+    state.currentLevel = 0;
+    state.answers = {};
+    state.draft = '';
+    state.suggestions = [];
+    el('essayTitle').value = '';
+    el('gradeSelect').value = '3';
+    el('genreSelect').value = 'auto';
+    homeScreen.classList.add('active');
+    gameScreen.classList.remove('active');
+    showToast('已清空，可以重新测试。');
+  }
+
+  function showHelp(){
+    openModal('作文森林闯关营玩法说明', `
+      <p><strong>怎么玩：</strong>输入作文题目，选择年级，跟着小狐狸一关一关收集作文素材。</p>
+      <ul>
+        <li>第1关：看清题目，不跑题。</li>
+        <li>第2关：选择素材，知道写什么。</li>
+        <li>第3关：排好顺序，让作文更清楚。</li>
+        <li>第4关：补上动作、语言、心理和画面。</li>
+        <li>第5关：想好开头、过渡和结尾。</li>
+        <li>第6关：准备好词好句。</li>
+        <li>第7关：融合成作文草稿，还可以修改和二次优化。</li>
+      </ul>
+      <p><strong>小提醒：</strong>一、二年级会出现“读给我听”按钮；每个问题都有“不会写？”按钮，可以获得提示和句子小帮手。</p>
+    `);
+  }
+
+  el('startBtn').addEventListener('click', startGame);
+  el('homeBtn').addEventListener('click', returnHome);
+  el('resetBtn').addEventListener('click', resetAll);
+  el('helpBtn').addEventListener('click', showHelp);
+  el('closeModalBtn').addEventListener('click', closeModal);
+  el('modalMask').addEventListener('click', e => { if(e.target === el('modalMask')) closeModal(); });
+  el('workerEndpoint')?.addEventListener('input', e => { state.workerEndpoint = e.target.value; localStorage.setItem('workerEndpoint', e.target.value); });
+  el('useMock')?.addEventListener('change', e => { state.useMock = e.target.checked; persist(); });
+
+  loadPersisted();
+})();
+</script>
+</body>
+</html>
