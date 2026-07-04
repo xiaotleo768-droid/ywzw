@@ -304,12 +304,12 @@
             <details class="api-settings teacher-only">
               <summary>老师设置：AI接口</summary>
               <div class="field" style="margin-top:12px;">
-                <label for="workerEndpoint">Worker接口地址</label>
-                <input id="workerEndpoint" type="url" placeholder="例如：https://xxx.workers.dev/api/write-game" />
-                <p class="hint">测试玩法阶段可以留空并使用本地模拟。正式接入时，这里只填写 Cloudflare Worker 地址。</p>
+                <label for="workerEndpoint">接口地址</label>
+                <input id="workerEndpoint" type="url" placeholder="默认：/api/write-game" />
+                <p class="hint">Cloudflare Pages Functions 版本默认使用 /api/write-game。只有跨站测试时才需要填写完整接口地址。</p>
               </div>
               <div class="switch-row">
-                <input id="useMock" type="checkbox" checked />
+                <input id="useMock" type="checkbox" />
                 <label for="useMock" style="margin:0;">使用本地模拟AI生成作文</label>
               </div>
             </details>
@@ -357,10 +357,9 @@
   if(TEACHER_MODE) document.body.classList.add('teacher-mode');
 
   // 正式接入 DeepSeek 时有两种方式：
-  // 1. 老师调试：网址后加 ?teacher=1，在隐藏设置里填写 Worker 地址；
-  // 2. 正式发布：把下面的空字符串改成你的 Worker 地址，例如 https://xxx.workers.dev/api/write-game。
-  // 不要把 DeepSeek API Key 写在 HTML 里。
-  const DEFAULT_WORKER_ENDPOINT = '';
+  // Cloudflare Pages Functions 版本：前端默认请求同站点的 /api/write-game。
+  // 不要把 DeepSeek API Key 写在 HTML 里；Key 只放在 Cloudflare Pages 的环境变量/Secret 中。
+  const DEFAULT_WORKER_ENDPOINT = '/api/write-game';
 
   const gradeRules = {
     1: { name: '一年级', target: '3—5句话写话', minWords: 60, maxWords: 120, focus: '把谁、在哪里、做什么、心情怎样说清楚。' },
@@ -381,7 +380,7 @@
     optimizedDraft: '',
     suggestions: [],
     workerEndpoint: DEFAULT_WORKER_ENDPOINT,
-    useMock: true
+    useMock: false
   };
 
   const levels = [
@@ -925,8 +924,8 @@
   }
 
   async function callAI(task, payload){
-    const endpoint = normalizeText(state.workerEndpoint || el('workerEndpoint')?.value || localStorage.getItem('workerEndpoint') || DEFAULT_WORKER_ENDPOINT);
-    const useMock = state.useMock || !endpoint;
+    const endpoint = normalizeText(state.workerEndpoint || el('workerEndpoint')?.value || DEFAULT_WORKER_ENDPOINT || localStorage.getItem('workerEndpoint'));
+    const useMock = !!state.useMock || !endpoint;
     if(useMock){
       await new Promise(r => setTimeout(r, 450));
       if(task === 'optimizeDraft') return localOptimizeDraft(payload.currentDraft || state.draft);
@@ -1127,11 +1126,15 @@ ${para4}`.replace(/。。/g,'。').replace(/！。/g,'！').replace(/？。/g,'�
       const saved = JSON.parse(raw);
       if(saved && saved.title){
         Object.assign(state, saved);
+        if(!TEACHER_MODE && DEFAULT_WORKER_ENDPOINT){
+          state.workerEndpoint = DEFAULT_WORKER_ENDPOINT;
+          state.useMock = false;
+        }
         el('essayTitle').value = state.title;
         el('gradeSelect').value = String(state.grade);
         el('genreSelect').value = state.genre || 'auto';
         if(el('workerEndpoint')) el('workerEndpoint').value = state.workerEndpoint || localStorage.getItem('workerEndpoint') || DEFAULT_WORKER_ENDPOINT || '';
-        if(el('useMock')) el('useMock').checked = state.useMock !== false;
+        if(el('useMock')) el('useMock').checked = !!state.useMock;
       }
     }catch(e){console.warn('读取本地进度失败', e);}
   }
@@ -1147,8 +1150,12 @@ ${para4}`.replace(/。。/g,'。').replace(/！。/g,'！').replace(/？。/g,'�
     state.grade = Number(el('gradeSelect').value);
     const selectedGenre = el('genreSelect').value;
     state.genre = selectedGenre === 'auto' ? detectGenre(title) : selectedGenre;
-    state.workerEndpoint = normalizeText(el('workerEndpoint')?.value || localStorage.getItem('workerEndpoint') || DEFAULT_WORKER_ENDPOINT || '');
-    state.useMock = el('useMock') ? el('useMock').checked : true;
+    state.workerEndpoint = normalizeText(el('workerEndpoint')?.value || DEFAULT_WORKER_ENDPOINT || localStorage.getItem('workerEndpoint') || '');
+    state.useMock = el('useMock') ? el('useMock').checked : false;
+    if(!TEACHER_MODE && DEFAULT_WORKER_ENDPOINT){
+      state.workerEndpoint = DEFAULT_WORKER_ENDPOINT;
+      state.useMock = false;
+    }
     state.currentLevel = 0;
     state.answers = {};
     state.draft = '';
